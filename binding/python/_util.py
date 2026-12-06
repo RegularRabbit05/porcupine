@@ -39,6 +39,8 @@ def _pv_linux_machine(machine):
         cpu_part_list = [x for x in cpu_info.split('\n') if 'CPU part' in x]
         cpu_part = cpu_part_list[0].split(' ')[-1].lower()
     except Exception as error:
+        if machine == 'aarch64':
+            return 'arm64'
         raise RuntimeError("Failed to identify the CPU with '%s'\nCPU info: %s" % (error, cpu_info))
 
     if '0xb76' == cpu_part:
@@ -54,6 +56,8 @@ def _pv_linux_machine(machine):
             'WARNING: Please be advised that this device (CPU part = %s) is not officially supported by Picovoice. '
             'Falling back to the armv6-based (Raspberry Pi Zero) library. This is not tested nor optimal.' % cpu_part)
         return 'arm11'
+    elif machine == 'aarch64':
+        return 'arm64'
     else:
         raise NotImplementedError("Unsupported CPU: '%s'." % cpu_part)
 
@@ -92,6 +96,8 @@ def pv_library_path(relative: str = "") -> str:
     elif _PV_SYSTEM == 'Linux':
         if _PV_MACHINE == 'x86_64':
             return os.path.join(os.path.dirname(__file__), relative, 'lib/linux/x86_64/libpv_porcupine.so')
+        elif _PV_MACHINE == 'arm64':
+            return os.path.join(os.path.dirname(__file__), relative, 'lib/linux/arm64/libpv_porcupine.so')
         elif _PV_MACHINE in _RASPBERRY_PI_MACHINES:
             return os.path.join(
                 os.path.dirname(__file__),
@@ -116,7 +122,7 @@ def pv_keyword_files_subdir():
     elif _PV_SYSTEM == 'Linux':
         if _PV_MACHINE == 'x86_64':
             return 'linux'
-        elif _PV_MACHINE in _RASPBERRY_PI_MACHINES:
+        elif _PV_MACHINE == 'arm64' or _PV_MACHINE in _RASPBERRY_PI_MACHINES:
             return 'raspberry-pi'
     elif _PV_SYSTEM == 'Windows':
         return 'windows'
@@ -147,7 +153,7 @@ def pv_get_platform():
     elif _PV_SYSTEM == 'Linux':
         if _PV_MACHINE == 'x86_64':
             return 'linux'
-        elif _PV_MACHINE in _RASPBERRY_PI_MACHINES:
+        elif _PV_MACHINE == 'arm64' or _PV_MACHINE in _RASPBERRY_PI_MACHINES:
             return 'raspberry-pi'
     elif _PV_SYSTEM == 'Windows':
         return 'windows'

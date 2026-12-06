@@ -23,7 +23,7 @@ Platforms compatible with .NET Standard 2.0+:
 
 Platforms compatible with .NET 6.0+:
 
-- Linux (x86_64)
+- Linux (x86_64, arm64)
 - macOS (x86_64, arm64)
 - Windows (x86_64, arm64)
 - Raspberry Pi:

@@ -49,6 +49,10 @@ SYSTEM_TO_LIBRARY_PATH.set(
   `${PLATFORM_LINUX}/x86_64/pv_porcupine.node`
 );
 SYSTEM_TO_LIBRARY_PATH.set(
+  `${SYSTEM_LINUX}/${ARM_64}`,
+  `${PLATFORM_LINUX}/arm64/pv_porcupine.node`
+);
+SYSTEM_TO_LIBRARY_PATH.set(
   `${SYSTEM_LINUX}/${ARM_CPU_CORTEX_A53}`,
   `${PLATFORM_RASPBERRY_PI}/${ARM_CPU_CORTEX_A53}/pv_porcupine.node`
 );
@@ -85,7 +89,7 @@ function absoluteLibraryPath(libraryPath: string): string {
   return path.resolve(__dirname, LIBRARY_PATH_PREFIX, libraryPath);
 }
 
-function getCpuPart(): string {
+function getCpuPart(): string | null {
   const cpuInfo = fs.readFileSync("/proc/cpuinfo", "ascii");
   for (const infoLine of cpuInfo.split("\n")) {
     if (infoLine.includes("CPU part")) {
@@ -93,16 +97,19 @@ function getCpuPart(): string {
       return infoLineSplit[infoLineSplit.length - 1].toLowerCase();
     }
   }
-  throw new PorcupineRuntimeError(`Unsupported CPU.`);
+  return null;
 }
 
-function getLinuxPlatform(): string {
+function getLinuxPlatform(arch: string): string {
   const cpuPart = getCpuPart();
   switch (cpuPart) {
     case "0xd03":
     case "0xd08":
     case "0xd0b": return PLATFORM_RASPBERRY_PI;
     default:
+      if (arch === ARM_64) {
+        return PLATFORM_RASPBERRY_PI;
+      }
       throw new PorcupineRuntimeError(`Unsupported CPU: '${cpuPart}'`);
   }
 }
@@ -119,6 +126,9 @@ function getLinuxMachine(arch: string): string {
     case "0xd08": return ARM_CPU_CORTEX_A72 + archInfo;
     case "0xd0b": return ARM_CPU_CORTEX_A76 + archInfo;
     default:
+      if (arch === ARM_64) {
+        return ARM_64;
+      }
       throw new PorcupineRuntimeError(`Unsupported CPU: '${cpuPart}'`);
   }
 }
@@ -139,7 +149,7 @@ export function getPlatform(): string {
     if (arch === X86_64) {
       return PLATFORM_LINUX;
     }
-    return getLinuxPlatform();
+    return getLinuxPlatform(arch);
   }
 
   throw `System ${system}/${arch} is not supported by this library.`;

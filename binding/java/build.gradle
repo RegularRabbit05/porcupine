@@ -115,7 +115,10 @@ task copyDefaultModel(type: Copy) {
     from('../../lib/common/porcupine_params.pv') into "${outputDir}/porcupine/lib/common/"
 }
 task copyLinuxLib(type: Copy) {
-    from('../../lib/java/linux/x86_64/libpv_porcupine_jni.so') into "${outputDir}/porcupine/lib/java/linux/x86_64/"
+    from('../../lib/java/linux/')
+    include('x86_64/libpv_porcupine_jni.so',
+            'arm64/libpv_porcupine_jni.so')
+    into "${outputDir}/porcupine/lib/java/linux/"
 }
 task copyMacLib(type: Copy) {
     from('../../lib/java/mac/')

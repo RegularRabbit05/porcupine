@@ -38,7 +38,8 @@ namespace Pv
         {
             Dictionary<BuiltInKeyword, string> keywordPaths = new Dictionary<BuiltInKeyword, string>();
 
-            string keywordFilesDir = Path.Combine(AppContext.BaseDirectory, "resources/keyword_files", _env);
+            string keywordPlatform = (_env == "linux" && _arch == Architecture.Arm64) ? "raspberry-pi" : _env;
+            string keywordFilesDir = Path.Combine(AppContext.BaseDirectory, "resources/keyword_files", keywordPlatform);
             if (Directory.Exists(keywordFilesDir))
             {
                 foreach (string keywordFile in Directory.GetFiles(keywordFilesDir))
@@ -98,6 +99,10 @@ namespace Pv
                 case "0xd08": return "cortex-a72" + archInfo;
                 case "0xd0b": return "cortex-a76" + archInfo;
                 default:
+                    if (_arch == Architecture.Arm64)
+                    {
+                        return "arm64";
+                    }
                     throw new PlatformNotSupportedException($"This device (CPU part = {cpuPart}) is not supported by Picovoice.");
             }
         }
@@ -111,6 +116,10 @@ namespace Pv
                 case "0xd08":
                 case "0xd0b": return "raspberry-pi";
                 default:
+                    if (_arch == Architecture.Arm64)
+                    {
+                        return "linux";
+                    }
                     throw new PlatformNotSupportedException($"This device (CPU part = {cpuPart}) is not supported by Picovoice.");
             }
         }
@@ -146,7 +155,7 @@ namespace Pv
             string[] cpuPartList = cpuInfo.Split('\n').Where(x => x.Contains("CPU part")).ToArray();
             if (cpuPartList.Length == 0)
             {
-                throw new PlatformNotSupportedException($"Unsupported CPU.\n{cpuInfo}");
+                return "";
             }
 
             string cpuPart = cpuPartList[0].Split(' ').Last().ToLower();

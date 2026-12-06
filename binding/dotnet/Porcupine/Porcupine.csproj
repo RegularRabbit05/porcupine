@@ -91,6 +91,14 @@
             <Link>lib\linux\x86_64\libpv_porcupine.so</Link>
             <Visible>false</Visible>
         </Content>
+        <Content Include="..\..\..\lib\linux\arm64\libpv_porcupine.so">
+            <PackagePath>
+                buildTransitive\net6.0\lib\linux\arm64\libpv_porcupine.so;
+            </PackagePath>
+            <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+            <Link>lib\linux\arm64\libpv_porcupine.so</Link>
+            <Visible>false</Visible>
+        </Content>
         <Content Include="..\..\..\lib\raspberry-pi\**\*" Exclude="..\..\..\lib\raspberry-pi\arm11\*">
             <PackagePath>
                 buildTransitive\net6.0\lib\raspberry-pi;

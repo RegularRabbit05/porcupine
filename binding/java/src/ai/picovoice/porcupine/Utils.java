@@ -138,6 +138,9 @@ class Utils {
                     case "0xd0b":
                         return "raspberry-pi";
                     default:
+                        if (arch.equals("aarch64")) {
+                            return "linux";
+                        }
                         throw new RuntimeException(String.format("Execution environment " +
                                 "not supported. Porcupine Java does not support CPU Part (%s).",
                                 cpuPart));
@@ -170,6 +173,8 @@ class Utils {
         } else if (ENVIRONMENT_NAME.equals("linux")) {
             if (isX86_64) {
                 return "x86_64";
+            } else if (arch.equals("aarch64")) {
+                return "arm64";
             }
         } else if (isArm) {  // RPI
             String cpuPart = getCpuPart();
@@ -220,9 +225,12 @@ class Utils {
 
     public static HashMap<Porcupine.BuiltInKeyword, String> getPackagedKeywordPaths() {
         HashMap<Porcupine.BuiltInKeyword, String> keywordPaths = new HashMap<>();
+        String keywordPlatform = (ENVIRONMENT_NAME.equals("linux") && ARCHITECTURE.equals("arm64"))
+                ? "raspberry-pi"
+                : ENVIRONMENT_NAME;
         Path keywordFileDir = RESOURCE_DIRECTORY
                 .resolve("resources/keyword_files")
-                .resolve(ENVIRONMENT_NAME);
+                .resolve(keywordPlatform);
         File[] keywordFiles = keywordFileDir.toFile().listFiles();
 
         if (keywordFiles == null || keywordFiles.length == 0) {
